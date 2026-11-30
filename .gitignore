@@ -18,3 +18,4 @@ backup_before_tsf/
 __pycache__/
 prod/out/
 .claude/
+!daily/**

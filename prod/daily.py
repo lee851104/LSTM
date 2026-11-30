@@ -6,15 +6,13 @@ r"""每日預測：下載最新股價 → 用研究時同一套程式算特徵 �
   3. kline.alpha_panel.assemble 算特徵（和研究完全同一份程式）
   4. 每個模型 → 每日跨股百分位；同設定的種子平均 → 5 個設定等權平均 → 再轉百分位 p_alpha
   5. 輸出最近 --days 個交易日：out/alpha_new.parquet、out/latest_picks.csv、out/status.json
-  6. --upload：合併進 Hugging Face 資料集的 alpha.parquet，更新 alpha_meta.json 與 picks/
-用法：python -m prod.daily [--days 10] [--upload --repo 帳號/stocks-app-data]
-上傳需要環境變數 HF_TOKEN（有寫入權限）。
+  6. --save：存進 repo 的 daily/（GitHub Actions 每天 commit 回 GitHub；介面從 GitHub 讀）
+用法：python -m prod.daily [--days 10] [--save]
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import time
 from pathlib import Path
 
@@ -25,9 +23,10 @@ import yfinance as yf
 
 from kline.alpha_panel import assemble
 from kline.data import _clean
-from prod.config import HISTORY_YEARS, MODELS, PROD
+from prod.config import HISTORY_YEARS, MODELS, PROD, WF_LAST_DATE
 
 OUT = PROD / "out"
+DAILY = PROD.parent / "daily"
 
 
 def current_members() -> pd.DataFrame:
@@ -116,42 +115,35 @@ def run(days: int) -> tuple[pd.DataFrame, dict]:
     return a, status
 
 
-def upload(a: pd.DataFrame, status: dict, repo: str):
-    from huggingface_hub import HfApi, hf_hub_download
-    api, tok = HfApi(), os.environ.get("HF_TOKEN")      # 沒設就用本機登入的帳號
-    kw = dict(repo_id=repo, repo_type="dataset", token=tok)
-    old = pd.read_parquet(hf_hub_download(filename="alpha.parquet", **kw))
-    old["date"] = pd.to_datetime(old["date"])
-    meta = json.load(open(hf_hub_download(filename="alpha_meta.json", **kw), encoding="utf-8"))
-    # walk-forward 歷史（樣本外）永遠不覆蓋：最終模型的訓練資料涵蓋那段期間，重算會變成樣本內
-    wf_last = pd.Timestamp(meta["wf_last_date"])
-    a = a[a["date"] > wf_last]
-    new = pd.concat([old[~old["date"].isin(a["date"].unique())], a], ignore_index=True)
-    new = new.sort_values(["date", "ticker"]).reset_index(drop=True)
-    new.to_parquet(OUT / "alpha.parquet", index=False)
-    meta["last_date"] = status["last_date"]
-    meta["updated_at_utc"] = status["run_at_utc"]
-    meta["live_since"] = meta.get("live_since", status["last_date"])
-    json.dump(meta, open(OUT / "alpha_meta.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    from huggingface_hub import CommitOperationAdd
-    ops = [CommitOperationAdd("alpha.parquet", str(OUT / "alpha.parquet")),
-           CommitOperationAdd("alpha_meta.json", str(OUT / "alpha_meta.json")),
-           CommitOperationAdd("picks/latest.csv", str(OUT / "latest_picks.csv")),
-           CommitOperationAdd(f"picks/{status['last_date']}.csv", str(OUT / "latest_picks.csv")),
-           CommitOperationAdd("picks/status.json", str(OUT / "status.json"))]
-    api.create_commit(operations=ops, commit_message=f"每日更新 {status['last_date']}", **kw)
-    print(f"已上傳到 {repo}：{len(new):,} 列，最後 {status['last_date']}")
+def save_daily(a: pd.DataFrame, status: dict) -> int:
+    """存進 repo 的 daily/（GitHub Actions 會 commit 回去）：
+      daily/alpha/{日期}.parquet  每天一檔（ticker, p_alpha），只存 walk-forward 之後的日子
+      daily/latest.csv            最新一天的買進名單（前 20%）
+      daily/index.json            所有日期清單、最後日期、更新時間（介面靠它知道要下載哪些檔）
+    walk-forward 歷史（樣本外）永遠不覆蓋：最終模型的訓練資料涵蓋那段期間，重算會變成樣本內。"""
+    d = DAILY / "alpha"
+    d.mkdir(parents=True, exist_ok=True)
+    a = a[a["date"] > pd.Timestamp(WF_LAST_DATE)]
+    for dt, g in a.groupby("date"):
+        g[["ticker", "p_alpha"]].sort_values("ticker").to_parquet(d / f"{dt.date()}.parquet", index=False)
+    dates = sorted(p.stem for p in d.glob("*.parquet"))
+    if len(a):
+        (DAILY / "latest.csv").write_bytes((OUT / "latest_picks.csv").read_bytes())
+    idx = {"wf_last_date": WF_LAST_DATE, "dates": dates, "last_date": dates[-1] if dates else WF_LAST_DATE,
+           "updated_at_utc": status["run_at_utc"], "n_missing": status["n_missing"]}
+    json.dump(idx, open(DAILY / "index.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"daily/ 已更新：新的日子 {sorted({str(x.date()) for x in a['date']})}，共 {len(dates)} 天")
+    return len(a)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=10, help="重算最近幾個交易日（補前幾天沒跑到的）")
-    ap.add_argument("--upload", action="store_true")
-    ap.add_argument("--repo", default=os.environ.get("HF_DATASET_REPO"))
+    ap.add_argument("--save", action="store_true", help="存進 repo 的 daily/ 資料夾")
     args = ap.parse_args()
     a, status = run(args.days)
-    if args.upload:
-        upload(a, status, args.repo)
+    if args.save:
+        save_daily(a, status)
 
 
 if __name__ == "__main__":

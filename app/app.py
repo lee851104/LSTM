@@ -89,7 +89,9 @@ DATASETS = {"app_sp500": "S&P 500（約 500 檔，合併模型）", "app": "美�
 
 
 DATA = Path(os.environ.get("STOCKS_DATA", ROOT / "data"))   # 雲端（Hugging Face Space）會改成下載的位置
-HF_REPO = os.environ.get("HF_DATASET_REPO")                 # 有設定時，每日選股檔案會定期從資料集重新下載
+# 每日上線預測：GitHub Actions 每天 commit 到 repo 的 daily/；本機直接讀 repo 裡的 daily/
+DAILY_URL = os.environ.get("DAILY_BASE_URL")    # 例：https://raw.githubusercontent.com/帳號/repo/main/daily
+DAILY_DIR = ROOT / "daily"
 
 
 def data_dirs() -> dict[str, str]:
@@ -133,21 +135,40 @@ def ticker_view(d: str, ticker: str, smooth: int):
 
 @st.cache_data(show_spinner=False, ttl=1800)
 def load_alpha(d: str):
-    """最佳選股模型：每天在 S&P 500 成分股中的百分位（本機由 app/attach_alpha.py 產生；
-    雲端由每日排程更新到 Hugging Face 資料集，這裡每 30 分鐘重新下載一次）。"""
-    if HF_REPO and Path(d).name == "app_sp500":
-        try:
-            from huggingface_hub import hf_hub_download
-            for fn in ("alpha.parquet", "alpha_meta.json", "picks/latest.csv"):
-                hf_hub_download(HF_REPO, fn, repo_type="dataset", local_dir=d)
-        except Exception as e:
-            print(f"[warn] 每日選股檔案下載失敗，用現有的：{e}", flush=True)
+    """最佳選股模型：每天在 S&P 500 成分股中的百分位。
+    = walk-forward 樣本外歷史（資料集的 alpha.parquet）＋ 每日上線預測（daily/，雲端每 30 分鐘從 GitHub 更新）。"""
     p = Path(d) / "alpha.parquet"
     if not p.exists():
         return None, None
     a = pd.read_parquet(p)
     a["date"] = pd.to_datetime(a["date"])
-    return a, json.load(open(Path(d) / "alpha_meta.json", encoding="utf-8"))
+    meta = json.load(open(Path(d) / "alpha_meta.json", encoding="utf-8"))
+    if Path(d).name == "app_sp500":
+        live = load_daily(DAILY_URL)
+        if len(live):
+            a = pd.concat([a[a["date"] <= pd.Timestamp(meta["wf_last_date"])], live], ignore_index=True)
+    return a, meta
+
+
+def load_daily(url: str | None) -> pd.DataFrame:
+    """daily/index.json 列出的每天一個 parquet；雲端只下載還沒有的日子（檔案存在本機 daily/）。"""
+    import urllib.request
+    if url:
+        try:
+            DAILY_DIR.joinpath("alpha").mkdir(parents=True, exist_ok=True)
+            idx = json.loads(urllib.request.urlopen(f"{url}/index.json", timeout=20).read())
+            recent = set(idx["dates"][-10:])            # 最近 10 天每次重算，要重抓；更早的已有就不抓
+            for dt in idx["dates"]:
+                f = DAILY_DIR / "alpha" / f"{dt}.parquet"
+                if dt in recent or not f.exists():
+                    f.write_bytes(urllib.request.urlopen(f"{url}/alpha/{dt}.parquet", timeout=20).read())
+            DAILY_DIR.joinpath("latest.csv").write_bytes(
+                urllib.request.urlopen(f"{url}/latest.csv", timeout=20).read())
+        except Exception as e:
+            print(f"[warn] 每日選股下載失敗，用現有的：{e}", flush=True)
+    parts = [pd.read_parquet(f).assign(date=pd.Timestamp(f.stem))
+             for f in sorted(DAILY_DIR.glob("alpha/*.parquet"))]
+    return pd.concat(parts, ignore_index=True)[["date", "ticker", "p_alpha"]] if parts else pd.DataFrame()
 
 
 def picks_page(d: str, up: str, down: str):
@@ -167,7 +188,7 @@ def picks_page(d: str, up: str, down: str):
                f"（t {meta['hold_ic_t']:.1f}）、只做多 Sharpe {meta['hold_lo_sharpe']:.2f}。"
                "訊號微弱，請當參考，不是投資建議。")
     info = None
-    pk = Path(d) / "picks" / "latest.csv"
+    pk = DAILY_DIR / "latest.csv" if (DAILY_DIR / "latest.csv").exists() else Path(d) / "picks" / "latest.csv"
     if pk.exists():
         info = pd.read_csv(pk)[["ticker", "name", "sector"]].drop_duplicates("ticker")
     today = a[a["date"] == last].sort_values("p_alpha", ascending=False)
@@ -569,7 +590,7 @@ def main():
         return
     with st.sidebar:
         d = st.selectbox("資料集", list(dirs), format_func=dirs.get)
-        has_alpha = (Path(d) / "alpha.parquet").exists() or (HF_REPO and Path(d).name == "app_sp500")
+        has_alpha = (Path(d) / "alpha.parquet").exists()
         page = st.radio("頁面", ["個股分析", "今日選股"] if has_alpha else ["個股分析"], horizontal=True)
     if page == "今日選股":
         with st.sidebar:

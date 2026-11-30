@@ -8,12 +8,17 @@ on:
     branches: [main]
     paths: ["prod/**", "kline/**", "requirements-prod.txt", ".github/workflows/daily.yml"]
 
+permissions:
+  contents: write                # 把每日結果 commit 回這個 repo
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
 jobs:
   daily:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env:
-      HF_HUB_DISABLE_XET: "1"      # 檔案都很小，用一般上傳就好
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,43 +27,20 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-prod.txt
       - run: pip install -r requirements-prod.txt
-      - name: 預測並上傳到 Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO || secrets.HF_DATASET_REPO || 'lee851104/stocks-app-data' }}
+      - name: 預測並存到 daily/
         run: |
           mkdir -p prod/out
           set -o pipefail
-          if [ -z "$HF_TOKEN" ]; then echo "::error::GitHub secret HF_TOKEN 沒設定"; fi
-          python -m prod.daily --days 10 --upload 2>&1 | tee prod/out/run.log || {
+          python -m prod.daily --days 10 --save 2>&1 | tee prod/out/run.log || {
             # 錯誤訊息寫成 annotation：不用登入 GitHub 也能用 API 讀
             grep -v "^\s*$" prod/out/run.log | tail -n 4 | cut -c1-300 | sed 's/^/::error::/'
             exit 1
           }
-      - name: 執行紀錄存到 Hugging Face（不用登入 GitHub 也能查）
-        if: always()
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO || secrets.HF_DATASET_REPO || 'lee851104/stocks-app-data' }}
+      - name: commit 回 GitHub
         run: |
-          python - <<'PY'
-          import os
-          from huggingface_hub import HfApi
-          repo = os.environ.get("HF_DATASET_REPO")
-          print("HF_DATASET_REPO 有設定" if repo else "HF_DATASET_REPO 沒設定")
-          print("HF_TOKEN 有設定" if os.environ.get("HF_TOKEN") else "HF_TOKEN 沒設定")
-          try:
-              if repo and os.path.exists("prod/out/run.log"):
-                  HfApi().upload_file(path_or_fileobj="prod/out/run.log", path_in_repo="logs/last_run.log",
-                                      repo_id=repo, repo_type="dataset", commit_message="執行紀錄")
-          except Exception as e:
-              r = getattr(e, "response", None)
-              code = getattr(r, "status_code", "?")
-              body = (getattr(r, "text", "") or "")[:200].replace(chr(10), " ")
-              print(f"::error::上傳執行紀錄失敗：HTTP {code} {body}")
-          PY
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: picks
-          path: prod/out/*.csv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add daily/
+          if git diff --cached --quiet; then echo "沒有新資料"; exit 0; fi
+          git commit -m "每日選股 $(python -c 'import json;print(json.load(open("daily/index.json"))["last_date"])')"
+          git pull --rebase -q && git push

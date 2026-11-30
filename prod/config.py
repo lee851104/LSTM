@@ -15,7 +15,7 @@ LGB_PARAMS = dict(n_estimators=300, learning_rate=0.02, num_leaves=15, min_child
                   verbose=-1, n_jobs=4)
 SAMPLE_EVERY = 5
 HISTORY_YEARS = 7          # 每日預測要下載幾年股價（季節性因子要 5 年＋）
-HF_DATASET = "stocks-app-data"   # Hugging Face 資料集名稱（帳號在執行時決定）
+WF_LAST_DATE = "2026-11-27"      # 這天以前用 walk-forward 樣本外預測（資料集裡）；之後是每日上線預測（repo 的 daily/）
 
 
 def model_name(feat: str, target: str, seed: int) -> str:
