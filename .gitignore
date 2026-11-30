@@ -1,0 +1,20 @@
+# 只追蹤程式碼；資料、報告、虛擬環境都不上傳
+*
+!.gitignore
+!*.py
+!*.sh
+!*.ps1
+!*.md
+!*.txt
+!*.yml
+!*.json
+!Dockerfile
+!*/
+!prod/sp500_current.csv
+data/
+reports/
+.venv/
+backup_before_tsf/
+__pycache__/
+prod/out/
+.claude/

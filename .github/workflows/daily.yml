@@ -1,0 +1,29 @@
+name: 每日選股更新
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"     # 美東收盤後（台灣時間隔天 06:30）
+  workflow_dispatch:
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-prod.txt
+      - run: pip install -r requirements-prod.txt
+      - name: 預測並上傳到 Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+        run: python -m prod.daily --days 10 --upload
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: picks
+          path: prod/out/*.csv
