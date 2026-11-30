@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: "30 22 * * 1-5"     # 美東收盤後（台灣時間隔天 06:30）
   workflow_dispatch:
+  push:                          # 預測程式或模型更新時也跑一次
+    branches: [main]
+    paths: ["prod/**", "kline/**", "requirements-prod.txt", ".github/workflows/daily.yml"]
 
 jobs:
   daily:
