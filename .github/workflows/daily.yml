@@ -23,7 +23,7 @@ jobs:
       - name: 預測並上傳到 Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO || secrets.HF_DATASET_REPO || 'lee851104/stocks-app-data' }}
         run: |
           mkdir -p prod/out
           set -o pipefail
@@ -32,7 +32,7 @@ jobs:
         if: always()
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO || secrets.HF_DATASET_REPO || 'lee851104/stocks-app-data' }}
         run: |
           python - <<'PY'
           import os
