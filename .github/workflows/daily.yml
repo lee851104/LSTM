@@ -52,8 +52,7 @@ jobs:
           except Exception as e:
               r = getattr(e, "response", None)
               code = getattr(r, "status_code", "?")
-              body = (getattr(r, "text", "") or "")[:200].replace("
-", " ")
+              body = (getattr(r, "text", "") or "")[:200].replace(chr(10), " ")
               print(f"::error::上傳執行紀錄失敗：HTTP {code} {body}")
           PY
       - uses: actions/upload-artifact@v4
