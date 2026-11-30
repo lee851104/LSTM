@@ -12,6 +12,8 @@ jobs:
   daily:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      HF_HUB_DISABLE_XET: "1"      # 檔案都很小，用一般上傳就好
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
