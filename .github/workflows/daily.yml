@@ -30,7 +30,7 @@ jobs:
           if [ -z "$HF_TOKEN" ]; then echo "::error::GitHub secret HF_TOKEN 沒設定"; fi
           python -m prod.daily --days 10 --upload 2>&1 | tee prod/out/run.log || {
             # 錯誤訊息寫成 annotation：不用登入 GitHub 也能用 API 讀
-            grep -v "^\s*$" prod/out/run.log | tail -n 12 | cut -c1-300 | sed 's/^/::error::/'
+            grep -v "^\s*$" prod/out/run.log | tail -n 4 | cut -c1-300 | sed 's/^/::error::/'
             exit 1
           }
       - name: 執行紀錄存到 Hugging Face（不用登入 GitHub 也能查）
@@ -50,7 +50,11 @@ jobs:
                   HfApi().upload_file(path_or_fileobj="prod/out/run.log", path_in_repo="logs/last_run.log",
                                       repo_id=repo, repo_type="dataset", commit_message="執行紀錄")
           except Exception as e:
-              print(f"::error::上傳執行紀錄失敗：{type(e).__name__}: {str(e)[:250]}")
+              r = getattr(e, "response", None)
+              code = getattr(r, "status_code", "?")
+              body = (getattr(r, "text", "") or "")[:200].replace("
+", " ")
+              print(f"::error::上傳執行紀錄失敗：HTTP {code} {body}")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
