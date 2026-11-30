@@ -27,7 +27,12 @@ jobs:
         run: |
           mkdir -p prod/out
           set -o pipefail
-          python -m prod.daily --days 10 --upload 2>&1 | tee prod/out/run.log
+          if [ -z "$HF_TOKEN" ]; then echo "::error::GitHub secret HF_TOKEN 沒設定"; fi
+          python -m prod.daily --days 10 --upload 2>&1 | tee prod/out/run.log || {
+            # 錯誤訊息寫成 annotation：不用登入 GitHub 也能用 API 讀
+            grep -v "^\s*$" prod/out/run.log | tail -n 12 | cut -c1-300 | sed 's/^/::error::/'
+            exit 1
+          }
       - name: 執行紀錄存到 Hugging Face（不用登入 GitHub 也能查）
         if: always()
         env:
@@ -40,9 +45,12 @@ jobs:
           repo = os.environ.get("HF_DATASET_REPO")
           print("HF_DATASET_REPO 有設定" if repo else "HF_DATASET_REPO 沒設定")
           print("HF_TOKEN 有設定" if os.environ.get("HF_TOKEN") else "HF_TOKEN 沒設定")
-          if repo and os.path.exists("prod/out/run.log"):
-              HfApi().upload_file(path_or_fileobj="prod/out/run.log", path_in_repo="logs/last_run.log",
-                                  repo_id=repo, repo_type="dataset", commit_message="執行紀錄")
+          try:
+              if repo and os.path.exists("prod/out/run.log"):
+                  HfApi().upload_file(path_or_fileobj="prod/out/run.log", path_in_repo="logs/last_run.log",
+                                      repo_id=repo, repo_type="dataset", commit_message="執行紀錄")
+          except Exception as e:
+              print(f"::error::上傳執行紀錄失敗：{type(e).__name__}: {str(e)[:250]}")
           PY
       - uses: actions/upload-artifact@v4
         if: always()
