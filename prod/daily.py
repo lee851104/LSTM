@@ -118,7 +118,7 @@ def run(days: int) -> tuple[pd.DataFrame, dict]:
 
 def upload(a: pd.DataFrame, status: dict, repo: str):
     from huggingface_hub import HfApi, hf_hub_download
-    api, tok = HfApi(), os.environ["HF_TOKEN"]
+    api, tok = HfApi(), os.environ.get("HF_TOKEN")      # 沒設就用本機登入的帳號
     kw = dict(repo_id=repo, repo_type="dataset", token=tok)
     old = pd.read_parquet(hf_hub_download(filename="alpha.parquet", **kw))
     old["date"] = pd.to_datetime(old["date"])
