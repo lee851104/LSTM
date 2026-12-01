@@ -1,0 +1,101 @@
+﻿date,ticker,p_alpha,name,sector
+2026-11-30,WST,1.0,West Pharmaceutical Services,Health Care
+2026-11-30,LH,0.997992,Labcorp,Health Care
+2026-11-30,DGX,0.99598396,Quest Diagnostics,Health Care
+2026-11-30,ALL,0.9939759,Allstate,Financials
+2026-11-30,JNJ,0.99196786,Johnson & Johnson,Health Care
+2026-11-30,ED,0.98995984,Consolidated Edison,Utilities
+2026-11-30,ABBV,0.9879518,AbbVie,Health Care
+2026-11-30,VEEV,0.9859438,Veeva Systems,Health Care
+2026-11-30,PM,0.9839357,Philip Morris International,Consumer Staples
+2026-11-30,EBAY,0.9819277,eBay Inc.,Consumer Discretionary
+2026-11-30,HAS,0.9799197,Hasbro,Consumer Discretionary
+2026-11-30,BDX,0.97791165,Becton Dickinson,Health Care
+2026-11-30,KIM,0.97590363,Kimco Realty,Real Estate
+2026-11-30,MPC,0.9738956,Marathon Petroleum,Energy
+2026-11-30,VTRS,0.9718875,Viatris,Health Care
+2026-11-30,EG,0.9698795,Everest Group,Financials
+2026-11-30,VLO,0.9678715,Valero Energy,Energy
+2026-11-30,KO,0.96586347,Coca-Cola Company (The),Consumer Staples
+2026-11-30,SJM,0.96385545,J.M. Smucker Company (The),Consumer Staples
+2026-11-30,AFL,0.96184736,Aflac,Financials
+2026-11-30,ACGL,0.95983934,Arch Capital Group,Financials
+2026-11-30,WSM,0.9578313,"Williams-Sonoma, Inc.",Consumer Discretionary
+2026-11-30,EOG,0.9558233,EOG Resources,Energy
+2026-11-30,RVTY,0.9538153,Revvity,Health Care
+2026-11-30,CHD,0.9518072,Church & Dwight,Consumer Staples
+2026-11-30,EQIX,0.9497992,Equinix,Real Estate
+2026-11-30,CB,0.94779116,Chubb Limited,Financials
+2026-11-30,PGR,0.94578314,Progressive Corporation,Financials
+2026-11-30,KDP,0.9437751,Keurig Dr Pepper,Consumer Staples
+2026-11-30,CF,0.9417671,CF Industries,Materials
+2026-11-30,TWLO,0.939759,Twilio,Information Technology
+2026-11-30,CINF,0.937751,Cincinnati Financial,Financials
+2026-11-30,ULTA,0.935743,Ulta Beauty,Consumer Discretionary
+2026-11-30,PSX,0.93373495,Phillips 66,Energy
+2026-11-30,COP,0.93172693,ConocoPhillips,Energy
+2026-11-30,ROST,0.92971885,Ross Stores,Consumer Discretionary
+2026-11-30,CVX,0.92771083,Chevron Corporation,Energy
+2026-11-30,ADM,0.9257028,Archer Daniels Midland,Consumer Staples
+2026-11-30,MTD,0.9236948,Mettler Toledo,Health Care
+2026-11-30,ELV,0.92168677,Elevance Health,Health Care
+2026-11-30,ILMN,0.9196787,"Illumina, Inc.",Health Care
+2026-11-30,CRL,0.91767067,Charles River Laboratories,Health Care
+2026-11-30,XOM,0.91566265,ExxonMobil,Energy
+2026-11-30,ADI,0.9136546,Analog Devices,Information Technology
+2026-11-30,CL,0.9116466,Colgate-Palmolive,Consumer Staples
+2026-11-30,EVRG,0.9096386,Evergy,Utilities
+2026-11-30,STT,0.9076305,State Street Corporation,Financials
+2026-11-30,TRGP,0.9056225,Targa Resources,Energy
+2026-11-30,OKTA,0.90361446,"Okta, Inc.",Information Technology
+2026-11-30,WRB,0.90160644,W. R. Berkley Corporation,Financials
+2026-11-30,TRV,0.8995984,Travelers Companies (The),Financials
+2026-11-30,PNW,0.89759034,Pinnacle West Capital,Utilities
+2026-11-30,HST,0.8955823,Host Hotels & Resorts,Real Estate
+2026-11-30,ZBRA,0.8935743,Zebra Technologies,Information Technology
+2026-11-30,CTAS,0.8915663,Cintas,Industrials
+2026-11-30,VRTX,0.88955826,Vertex Pharmaceuticals,Health Care
+2026-11-30,IEX,0.8875502,IDEX Corporation,Industrials
+2026-11-30,APA,0.88554215,APA Corporation,Energy
+2026-11-30,PSA,0.88353413,Public Storage,Real Estate
+2026-11-30,L,0.8815261,Loews Corporation,Financials
+2026-11-30,HPE,0.8795181,Hewlett Packard Enterprise,Information Technology
+2026-11-30,NTAP,0.87751,NetApp,Information Technology
+2026-11-30,FRT,0.875502,Federal Realty Investment Trust,Real Estate
+2026-11-30,RSG,0.87349397,Republic Services,Industrials
+2026-11-30,MCK,0.87148595,McKesson,Health Care
+2026-11-30,SWK,0.8694779,Stanley Black & Decker,Industrials
+2026-11-30,BALL,0.8674699,Ball Corporation,Materials
+2026-11-30,CBOE,0.8654618,Cboe Global Markets,Financials
+2026-11-30,STLD,0.8634538,Steel Dynamics,Materials
+2026-11-30,BRK-B,0.8614458,Berkshire Hathaway,Financials
+2026-11-30,AIG,0.85943776,American International Group,Financials
+2026-11-30,BIIB,0.85742974,Biogen,Health Care
+2026-11-30,BEN,0.85542166,Franklin Resources,Financials
+2026-11-30,AEE,0.85341364,Ameren,Utilities
+2026-11-30,DVA,0.8514056,DaVita,Health Care
+2026-11-30,EIX,0.8493976,Edison International,Utilities
+2026-11-30,AMD,0.8473896,Advanced Micro Devices,Information Technology
+2026-11-30,AWK,0.8453815,American Water Works,Utilities
+2026-11-30,EXPD,0.8433735,Expeditors International,Industrials
+2026-11-30,LUV,0.84136546,Southwest Airlines,Industrials
+2026-11-30,FAST,0.83935744,Fastenal,Industrials
+2026-11-30,AIZ,0.8373494,Assurant,Financials
+2026-11-30,FCX,0.8353414,Freeport-McMoRan,Materials
+2026-11-30,WELL,0.8333333,Welltower,Real Estate
+2026-11-30,LYB,0.8313253,LyondellBasell,Materials
+2026-11-30,DOW,0.8293173,Dow Inc.,Materials
+2026-11-30,NDSN,0.82730925,Nordson Corporation,Industrials
+2026-11-30,WEC,0.82530123,WEC Energy Group,Utilities
+2026-11-30,OXY,0.82329315,Occidental Petroleum,Energy
+2026-11-30,MNST,0.8212851,Monster Beverage,Consumer Staples
+2026-11-30,MET,0.8192771,MetLife,Financials
+2026-11-30,VTR,0.8172691,Ventas,Real Estate
+2026-11-30,PKG,0.81526107,Packaging Corporation of America,Materials
+2026-11-30,DLR,0.813253,Digital Realty,Real Estate
+2026-11-30,LNT,0.81124496,Alliant Energy,Utilities
+2026-11-30,PNC,0.80923694,PNC Financial Services,Financials
+2026-11-30,PFG,0.8072289,Principal Financial Group,Financials
+2026-11-30,EXC,0.8052209,Exelon,Utilities
+2026-11-30,TDY,0.8032129,Teledyne Technologies,Information Technology
+2026-11-30,J,0.8012048,Jacobs Solutions,Industrials
